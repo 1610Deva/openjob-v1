@@ -8,6 +8,7 @@ import companyRoutes from "../services/companies/routes/index.js";
 import categoryRoutes from "../services/categories/routes/index.js";
 import jobRoutes from "../services/jobs/routes/index.js";
 import applicationRoutes from "../services/applications/routes/index.js";
+import bookmarkRoutes from "../services/bookmarks/routes/index.js";
 
 const router = express.Router();
 
@@ -21,5 +22,6 @@ router.use(companyRoutes);
 router.use(categoryRoutes);
 router.use(jobRoutes);
 router.use(applicationRoutes);
+router.use(bookmarkRoutes);
 
 export default router;
