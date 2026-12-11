@@ -40,32 +40,51 @@ class ApplicationRepositories {
       values: [id, user_id, job_id, status ?? "pending"],
     };
 
+    const client = await pool.connect();
+
     try {
-      const result = await pool.query(query);
+      await client.query("BEGIN");
+
+      const jobResult = await client.query({
+        text: "SELECT status FROM jobs WHERE id = $1 FOR SHARE",
+        values: [job_id],
+      });
+
+      if (!jobResult.rows.length) {
+        throw new InvariantError("User or job does not exist");
+      }
+
+      if (jobResult.rows[0].status !== "open") {
+        throw new InvariantError("Job is not open for applications");
+      }
+
+      const result = await client.query(query);
 
       if (!result.rows.length) {
         throw new InvariantError("User has already applied for this job");
       }
 
+      await client.query("COMMIT");
       return result.rows[0].id;
     } catch (error) {
+      await client.query("ROLLBACK");
       if (error.code === "23503") {
         throw new InvariantError("User or job does not exist");
       }
 
       throw error;
+    } finally {
+      client.release();
     }
   }
 
-  async getApplications({ userId, jobId } = {}) {
-    const conditions = [];
-    const values = [];
-
-    if (userId !== undefined) {
-      values.push(userId);
-
-      conditions.push(`applications.user_id = $${values.length}`);
+  async getApplications({ userId, jobId }) {
+    if (typeof userId !== "string" || !userId) {
+      throw new Error("Application queries require a user ID");
     }
+
+    const conditions = ["applications.user_id = $1"];
+    const values = [userId];
 
     if (jobId !== undefined) {
       values.push(jobId);
@@ -91,13 +110,13 @@ class ApplicationRepositories {
     return result.rows;
   }
 
-  async getApplicationById(id) {
+  async getApplicationById(id, userId) {
     const query = {
       text: `
         ${applicationSelectQuery}
-        WHERE applications.id = $1
+        WHERE applications.id = $1 AND applications.user_id = $2
       `,
-      values: [id],
+      values: [id, userId],
     };
 
     const result = await pool.query(query);
@@ -109,17 +128,17 @@ class ApplicationRepositories {
     return result.rows[0];
   }
 
-  async editApplicationStatusById(id, status) {
+  async editApplicationStatusById(id, status, userId) {
     const query = {
       text: `
         UPDATE applications
         SET
           status = $1,
           updated_at = NOW()
-        WHERE id = $2
+        WHERE id = $2 AND user_id = $3
         RETURNING id
       `,
-      values: [status, id],
+      values: [status, id, userId],
     };
 
     const result = await pool.query(query);
@@ -129,14 +148,14 @@ class ApplicationRepositories {
     }
   }
 
-  async deleteApplicationById(id) {
+  async deleteApplicationById(id, userId) {
     const query = {
       text: `
         DELETE FROM applications
-        WHERE id = $1
+        WHERE id = $1 AND user_id = $2
         RETURNING id
       `,
-      values: [id],
+      values: [id, userId],
     };
 
     const result = await pool.query(query);

@@ -21,7 +21,9 @@ export const createApplication = async (req, res) => {
 };
 
 export const getApplications = async (req, res) => {
-  const applications = await applicationRepositories.getApplications();
+  const applications = await applicationRepositories.getApplications({
+    userId: req.user.id,
+  });
 
   return response(res, 200, "Applications retrieved successfully", {
     applications,
@@ -31,7 +33,7 @@ export const getApplications = async (req, res) => {
 export const getApplicationById = async (req, res) => {
   const { id } = req.params;
 
-  const application = await applicationRepositories.getApplicationById(id);
+  const application = await applicationRepositories.getApplicationById(id, req.user.id);
 
   return response(res, 200, "Application retrieved successfully", application);
 };
@@ -39,9 +41,9 @@ export const getApplicationById = async (req, res) => {
 export const getApplicationsByUserId = async (req, res) => {
   const { userId } = req.params;
 
-  const applications = await applicationRepositories.getApplications({
-    userId,
-  });
+  const applications = userId === req.user.id
+    ? await applicationRepositories.getApplications({ userId: req.user.id })
+    : [];
 
   return response(res, 200, "Applications retrieved successfully", {
     applications,
@@ -51,7 +53,10 @@ export const getApplicationsByUserId = async (req, res) => {
 export const getApplicationsByJobId = async (req, res) => {
   const { jobId } = req.params;
 
-  const applications = await applicationRepositories.getApplications({ jobId });
+  const applications = await applicationRepositories.getApplications({
+    jobId,
+    userId: req.user.id,
+  });
 
   return response(res, 200, "Applications retrieved successfully", {
     applications,
@@ -62,7 +67,7 @@ export const editApplicationStatusById = async (req, res) => {
   const { id } = req.params;
   const { status } = res.locals.validated.body;
 
-  await applicationRepositories.editApplicationStatusById(id, status);
+  await applicationRepositories.editApplicationStatusById(id, status, req.user.id);
 
   return response(res, 200, "Application status updated successfully");
 };
@@ -70,7 +75,7 @@ export const editApplicationStatusById = async (req, res) => {
 export const deleteApplicationById = async (req, res) => {
   const { id } = req.params;
 
-  await applicationRepositories.deleteApplicationById(id);
+  await applicationRepositories.deleteApplicationById(id, req.user.id);
 
   return response(res, 200, "Application deleted successfully");
 };

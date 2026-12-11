@@ -7,7 +7,21 @@ import InvariantError from "../../../exceptions/invariant-error.js";
 
 const jobSelectQuery = `
   SELECT
-    jobs.*,
+    jobs.id,
+    jobs.company_id,
+    jobs.category_id,
+    jobs.title,
+    jobs.description,
+    jobs.job_type,
+    jobs.experience_level,
+    jobs.location_type,
+    jobs.location_city,
+    CASE WHEN jobs.is_salary_visible THEN jobs.salary_min ELSE NULL END AS salary_min,
+    CASE WHEN jobs.is_salary_visible THEN jobs.salary_max ELSE NULL END AS salary_max,
+    jobs.is_salary_visible,
+    jobs.status,
+    jobs.created_at,
+    jobs.updated_at,
     companies.name AS company_name,
     categories.name AS category_name
   FROM jobs
