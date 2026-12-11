@@ -112,7 +112,7 @@ class CompanyRepositories {
         throw new NotFoundError("Company not found");
       }
     } catch (error) {
-      if (error.code === "23503") {
+      if (["23503", "23001"].includes(error.code)) {
         throw new InvariantError("Cannot delete a company with related jobs");
       }
 

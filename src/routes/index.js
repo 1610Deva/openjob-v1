@@ -6,6 +6,7 @@ import userRoutes from "../services/users/routes/index.js";
 import authenticationRoutes from "../services/authentication/routes/index.js";
 import companyRoutes from "../services/companies/routes/index.js";
 import categoryRoutes from "../services/categories/routes/index.js";
+import jobRoutes from "../services/jobs/routes/index.js";
 
 const router = express.Router();
 
@@ -17,5 +18,6 @@ router.use(userRoutes);
 router.use(authenticationRoutes);
 router.use(companyRoutes);
 router.use(categoryRoutes);
+router.use(jobRoutes);
 
 export default router;
