@@ -5,6 +5,7 @@ import pool from "../../../config/database.js";
 
 import InvariantError from "../../../exceptions/invariant-error.js";
 import NotFoundError from "../../../exceptions/not-found-error.js";
+import AuthenticationError from "../../../exceptions/authentication-error.js";
 
 class UserRepositories {
   async addUser({ name, email, password, role }) {
@@ -59,6 +60,35 @@ class UserRepositories {
     }
 
     return result.rows[0];
+  }
+
+  async verifyUserCredential(email, password) {
+    const normalizedEmail = email.toLowerCase();
+
+    const query = {
+      text: `
+      SELECT id, password
+      FROM users
+      WHERE email = $1
+    `,
+      values: [normalizedEmail],
+    };
+
+    const result = await pool.query(query);
+
+    if (!result.rows.length) {
+      throw new AuthenticationError("Invalid credentials");
+    }
+
+    const { id, password: hashedPassword } = result.rows[0];
+
+    const isPasswordValid = await bcrypt.compare(password, hashedPassword);
+
+    if (!isPasswordValid) {
+      throw new AuthenticationError("Invalid credentials");
+    }
+
+    return id;
   }
 }
 

@@ -1,18 +1,17 @@
-import express from 'express';
+import express from "express";
 
-import response from '../utils/response.js';
-import userRoutes from '../services/users/routes/index.js';
+import response from "../utils/response.js";
+import userRoutes from "../services/users/routes/index.js";
+
+import authenticationRoutes from "../services/authentication/routes/index.js";
 
 const router = express.Router();
 
-router.get('/health', (req, res) => {
-  return response(
-    res,
-    200,
-    'OpenJob RESTful API V1 is running!',
-  );
+router.get("/health", (req, res) => {
+  return response(res, 200, "OpenJob RESTful API V1 is running!");
 });
 
 router.use(userRoutes);
+router.use(authenticationRoutes);
 
 export default router;
